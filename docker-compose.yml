@@ -1,0 +1,19 @@
+services:
+  splunk:
+    image: splunk/splunk:latest
+    container_name: splunk-ingestion-lab
+    hostname: splunk
+    env_file: .env
+    environment:
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
+    ports:
+      - "127.0.0.1:8000:8000"   # Web UI (Search, Monitoring Console)
+      - "127.0.0.1:8088:8088"   # HTTP Event Collector (real-time push)
+      - "127.0.0.1:8089:8089"   # Management REST API
+      - "127.0.0.1:9997:9997"   # Forwarder receiver
+    volumes:
+      - ./apps/lab:/opt/splunk/etc/apps/lab
+      - ./data/live:/opt/splunk/var/lab/live
+      - ./data/manual:/opt/splunk/var/lab/manual
+    restart: unless-stopped

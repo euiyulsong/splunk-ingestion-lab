@@ -1,0 +1,20 @@
+# count_by_sourcetype
+search index=lab | stats count, min(_time) AS first, max(_time) AS last BY sourcetype | convert ctime(first) ctime(last)
+# error_rate_by_path
+search index=lab sourcetype=lab:app | stats count AS total, count(eval(status>=500)) AS errors_5xx, avg(latency_ms) AS avg_ms BY path | eval error_pct=round(errors_5xx*100/total,2) | sort -error_pct
+# latency_p95_by_path
+search index=lab sourcetype=lab:app | stats perc95(latency_ms) AS p95_ms, median(latency_ms) AS p50_ms BY path | sort -p95_ms
+# errors_per_minute
+search index=lab sourcetype=lab:app level=ERROR | timechart span=1m count AS errors | tail 15
+# top_users_with_5xx
+search index=lab sourcetype=lab:app status>=500 | top limit=5 user
+# orders_by_region
+search index=lab sourcetype=lab:orders | stats count AS orders, sum(amount) AS revenue, avg(amount) AS avg_amount BY region | sort -revenue
+# orders_by_product_qty
+search index=lab sourcetype=lab:orders | stats sum(qty) AS units BY product | sort -units
+# hec_events
+search index=lab sourcetype=lab:hec | table _time msg via
+# cron_metrics_latest
+search index=lab sourcetype=lab:metrics | stats latest(load1) AS load1, latest(disk_used_pct) AS disk_used_pct, count AS runs
+# monitor_latency_probe
+search index=lab sourcetype=lab:app user="LATENCY_*" | stats count AS marker_events, min(_time) AS first_seen | convert ctime(first_seen)
